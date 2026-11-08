@@ -20,15 +20,33 @@ import java.util.function.Consumer;
 public class NotificationPipeline {
 
   public static Sender adapt(LegacySms legacy) {
-    throw new UnsupportedOperationException("TODO DP03");
+    return (recipient, text) -> legacy.submit(text, recipient);
   }
 
   public static Sender logged(Sender delegate, Consumer<String> log) {
-    throw new UnsupportedOperationException("TODO DP03");
+    return (recipient, text) -> {
+      log.accept("SEND:" + recipient);
+      return delegate.send(recipient, text);
+    };
   }
 
   public static Sender retrying(Sender delegate, int attempts) {
-    throw new UnsupportedOperationException("TODO DP03");
+    if (attempts < 1) {
+      throw new IllegalArgumentException("attempts must be at least 1");
+    }
+
+    return (recipient, text) -> {
+      TemporaryFailure lastFailure = null;
+      for (int attempt = 0; attempt < attempts; attempt++) {
+        try {
+          return delegate.send(recipient, text);
+        } catch (TemporaryFailure failure) {
+          lastFailure = failure;
+        }
+      }
+
+      throw lastFailure;
+    };
   }
 
   @FunctionalInterface

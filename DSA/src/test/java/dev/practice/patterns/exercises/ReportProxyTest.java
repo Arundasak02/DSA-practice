@@ -49,6 +49,14 @@ class ReportProxyTest {
   }
 
   @Test
+  void cacheKeyDoesNotCollideAcrossUserAndReportBoundaries() {
+    var n = new AtomicInteger();
+    var p = ReportProxy.create((u, r) -> "v" + n.incrementAndGet(), (u, r) -> true);
+    assertEquals("v1", p.fetch("ab", "c"));
+    assertEquals("v2", p.fetch("a", "bc"));
+  }
+
+  @Test
   void doesNotCacheFailures() {
     var n = new AtomicInteger();
     var failure = new IllegalStateException();

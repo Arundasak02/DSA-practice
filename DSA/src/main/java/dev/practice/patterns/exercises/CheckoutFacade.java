@@ -1,5 +1,8 @@
 package dev.practice.patterns.exercises;
 
+import java.util.Objects;
+import java.util.UUID;
+
 /*
  * DP11 — Checkout with compatible provider families | 45 minutes
  * Patterns to practise: Abstract Factory + Facade
@@ -19,7 +22,20 @@ package dev.practice.patterns.exercises;
 public class CheckoutFacade {
 
   public static Checkout checkout(Factory factory) {
-    throw new UnsupportedOperationException("TODO DP11");
+    Factory selected = factory;
+    Payments payments = selected.payments();
+    Receipts receipts = selected.receipts();
+
+    return (orderId, cents) -> {
+      String safeOrderId = Objects.requireNonNull(orderId, "orderId");
+      if (cents <= 0) {
+        throw new IllegalArgumentException("cents must be > 0");
+      }
+
+      String paymentId = Objects.requireNonNull(payments.charge(safeOrderId, cents), "paymentId");
+      String receipt = Objects.requireNonNull(receipts.issue(safeOrderId, paymentId), "receipt");
+      return receipt;
+    };
   }
 
   @FunctionalInterface
@@ -39,6 +55,19 @@ public class CheckoutFacade {
     Payments payments();
 
     Receipts receipts();
+  }
+
+  public static final class FactoryImpl implements Factory {
+
+    @Override
+    public Payments payments() {
+      return (orderId, cents) -> UUID.randomUUID().toString();
+    }
+
+    @Override
+    public Receipts receipts() {
+      return (orderId, paymentId) -> paymentId;
+    }
   }
 
   @FunctionalInterface

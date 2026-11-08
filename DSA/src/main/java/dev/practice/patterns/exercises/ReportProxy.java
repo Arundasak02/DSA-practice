@@ -1,5 +1,7 @@
 package dev.practice.patterns.exercises;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.BiPredicate;
 
 /*
@@ -20,12 +22,45 @@ import java.util.function.BiPredicate;
 public class ReportProxy {
 
   public static ReportService create(ReportService delegate, BiPredicate<String, String> allowed) {
-    throw new UnsupportedOperationException("TODO DP09");
+    return new ReportServiceProxy(delegate, allowed);
   }
 
   @FunctionalInterface
   public interface ReportService {
 
     String fetch(String user, String report);
+  }
+
+  static class ReportServiceProxy implements ReportService {
+
+    private final ReportService reportService;
+    private final BiPredicate<String, String> allowed;
+
+    private final Map<CacheKey, String> cache = new HashMap<>();
+
+    public ReportServiceProxy(ReportService delegate, BiPredicate<String, String> allowed) {
+      this.reportService = delegate;
+      this.allowed = allowed;
+    }
+
+    @Override
+    public String fetch(String user, String report) {
+      if (!allowed.test(user, report)) {
+        throw new SecurityException();
+      }
+
+      CacheKey key = new CacheKey(user, report);
+      String cached = cache.get(key);
+      if (cached != null) {
+        return cached;
+      }
+
+      String value = reportService.fetch(user, report);
+      cache.put(key, value);
+      return value;
+    }
+
+    private record CacheKey(String user, String report) {
+    }
   }
 }
