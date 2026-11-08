@@ -24,25 +24,41 @@ public class TradeOrderBuilder {
   }
 
   public static class Builder {
-
+     private String symbol;
+     private int quantity;
+     private Long limitCents;
+     private Type type =Type.MARKET;
     public Builder symbol(String symbol) {
-      throw new UnsupportedOperationException("TODO DP02");
+        this.symbol = symbol;
+        return this;
+
     }
 
     public Builder quantity(int quantity) {
-      throw new UnsupportedOperationException("TODO DP02");
+        this.quantity=quantity;
+        return this;
+
     }
 
     public Builder limit(long priceCents) {
-      throw new UnsupportedOperationException("TODO DP02");
+      this.limitCents=priceCents;
+      this.type=Type.LIMIT;
+      return this;
     }
 
     public Builder market() {
-      throw new UnsupportedOperationException("TODO DP02");
+      this.type=Type.MARKET;
+      this.limitCents=null;
+      return this;
     }
 
     public Order build() {
-      throw new UnsupportedOperationException("TODO DP02");
+      if(symbol==null||symbol.isBlank()||quantity<=0||(limitCents!=null&&limitCents<1))
+      {
+        throw new IllegalArgumentException();
+      }
+      else
+        return new Order(symbol,quantity,type,limitCents);
     }
   }
 }
