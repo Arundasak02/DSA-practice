@@ -22,15 +22,45 @@ import java.util.Optional;
 public class TradeValidation {
 
   public static Check chain(List<Check> checks) {
-    throw new UnsupportedOperationException("TODO DP05");
+    final List<Check> snapshot = List.copyOf(checks);
+    return new Check() {
+      @Override
+      public Optional<String> validate(Trade trade) {
+        for (Check check : snapshot) {
+          Optional<String> rejection = check.validate(trade);
+          if (rejection.isPresent()) {
+            return rejection;
+          }
+        }
+        return Optional.empty();
+      }
+    };
   }
 
   public static Check positiveQuantity() {
-    throw new UnsupportedOperationException("TODO DP05");
+    return trade -> {
+      if (trade.quantity <= 0) {
+        return Optional.of("QUANTITY");
+      }
+      return Optional.empty();
+    };
   }
 
   public static Check maxNotional(long limit) {
-    throw new UnsupportedOperationException("TODO DP05");
+    if (limit < 0) {
+      throw new IllegalArgumentException("limit must be >= 0");
+    }
+    return trade -> {
+      long quantity = trade.quantity;
+      long priceCents = trade.priceCents;
+      if (quantity <= 0 || priceCents <= 0) {
+        return Optional.empty();
+      }
+      if (quantity > limit / priceCents) {
+        return Optional.of("NOTIONAL");
+      }
+      return Optional.empty();
+    };
   }
 
   @FunctionalInterface

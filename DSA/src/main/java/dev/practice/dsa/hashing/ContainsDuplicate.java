@@ -1,5 +1,8 @@
 package dev.practice.dsa.hashing;
 
+import java.util.Arrays;
+import java.util.HashSet;
+
 /*
  * D01 — Detect duplicates
  * Return whether any integer occurs twice. Empty input returns false. Target O(n) expected time.
@@ -10,7 +13,9 @@ package dev.practice.dsa.hashing;
 public class ContainsDuplicate {
 
 
-  public boolean contains(int[] values) {
-    throw new UnsupportedOperationException("TODO D01: implement your solution");
+  public boolean contains(int[] values)
+    {
+      HashSet<Integer> set = new HashSet<>();
+      return Arrays.stream(values).boxed().anyMatch(i -> !set.add(i));
+    }
   }
-}

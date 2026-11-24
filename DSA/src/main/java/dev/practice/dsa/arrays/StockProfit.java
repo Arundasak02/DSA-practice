@@ -10,7 +10,31 @@ package dev.practice.dsa.arrays;
 public class StockProfit {
 
 
+  public long maximumBrute(int[] prices) {
+    int maxProfit= 0;
+    for (int i=0;i< prices.length;i++)
+    {
+       int buy=prices[i];
+       int profit=0;
+       for(int j=i+1;j<prices.length;j++)
+       {
+         int sell=prices[j];
+         profit= sell-buy;
+         maxProfit=Math.max(profit,maxProfit);
+       }
+    }
+    return maxProfit;
+  }
+
   public long maximum(int[] prices) {
-    throw new UnsupportedOperationException("TODO D07: implement your solution");
+    int maxProfit= 0;
+    int lowest =Integer.MAX_VALUE;
+    for (int i=0;i< prices.length;i++)
+    {
+    lowest =  Math.min(lowest,prices[i]);
+    maxProfit=Math.max(maxProfit,prices[i]-lowest);
+
+    }
+    return maxProfit;
   }
 }
