@@ -11,6 +11,31 @@ public class ProductExceptSelf {
 
 
   public long[] products(int[] values) {
-    throw new UnsupportedOperationException("TODO D02: implement your solution");
+   long [] leftArray = new long[values.length];
+   long [] rightArray = new long[values.length];
+   long [] resultArray = new long [values.length];
+
+   leftArray[0]=1;
+   int product =1;
+   for (int i=1;i< values.length;i++)
+    {
+      product =  values[i - 1] * product;
+      leftArray[i] =product;
+    }
+      rightArray[values.length-1]=1;
+     product =1;
+    for (int i= values.length-2;i>= 0;i--)
+    {
+      product = product * values[i + 1];
+      rightArray[i] =product;
+    }
+
+    for(int i=0;i< values.length;i++)
+
+    {
+      resultArray[i] = leftArray[i]*rightArray[i];
+    }
+     return resultArray;
+
   }
 }

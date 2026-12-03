@@ -1,5 +1,7 @@
 package dev.practice.dsa.strings;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.OptionalInt;
 
 /*
@@ -24,6 +26,16 @@ import java.util.OptionalInt;
 public class FirstUnique {
 
   public OptionalInt find(String text) {
-    throw new UnsupportedOperationException("TODO SM06: implement your solution");
+    if (text == null || text.isEmpty()) {
+      return OptionalInt.empty();
+    }
+
+    Map<Integer, Integer> frequencies = new HashMap<>();
+    text.codePoints().forEach(codePoint ->
+        frequencies.merge(codePoint, 1, Integer::sum));
+
+    return text.codePoints()
+        .filter(codePoint -> frequencies.get(codePoint) == 1)
+        .findFirst();
   }
 }

@@ -14,12 +14,27 @@ package dev.practice.dsa.arrays;
  * Target: O(n) time and O(1) extra space.
  * Discuss after solving: Return the indices too, with a deterministic tie rule.
  *
- * Run: ./mvnw -Dtest=MaximumSubarrayTest test
+     Run: ./mvnw -Dtest=MaximumSubarrayTest test
  * Source S1: https://leetcode.com/discuss/post/1413476/delivery-hero-se2sse1-berlin-august-2021-awaiting-result/
  */
 public class MaximumSubarray {
 
   public long maxSum(int[] values) {
-    throw new UnsupportedOperationException("TODO P04: implement your solution");
+    if(values==null||values.length==0)
+    {
+      return -1L;
+    }
+    long sum =0;
+    long maxSum = Integer.MIN_VALUE;
+    for (int value : values) {
+      sum = sum + value;
+      maxSum = Math.max(sum, maxSum);
+
+      if (sum < 0) {
+        sum = 0;
+      }
+
+    }
+    return maxSum;
   }
 }
